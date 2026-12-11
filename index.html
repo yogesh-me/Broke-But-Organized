@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Broke But Organized 💵</title>
+
+  <!-- Google Fonts (Inter) with clean system-ui fallback if offline -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Extracted stylesheet -->
+  <link rel="stylesheet" href="./css/styles.css" />
+
+  <!-- Chart.js library loaded from cdnjs for Pie and Line charts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- =====================================================================
+         SECTION 1: HERO PANEL (BALANCE + DAILY EXPENSE LINE CHART + THEME)
+         ===================================================================== -->
+    <header class="hero-card" aria-label="Account balance and daily expense trend">
+      <div class="hero-top-bar">
+        <h1 class="hero-app-title">Broke But Organized 💵</h1>
+        <button
+          type="button"
+          id="theme-toggle"
+          class="theme-toggle"
+          aria-label="Switch to dark theme"
+          aria-pressed="false"
+        >
+          <span id="theme-icon" aria-hidden="true"></span>
+          <span id="theme-label">Dark</span>
+        </button>
+      </div>
+
+      <div class="hero-main-grid">
+        <div class="hero-balance-col">
+          <span class="hero-label">Total Balance</span>
+          <p id="total-balance" class="balance-value balance-neutral tabular">₹0</p>
+
+          <div class="hero-chips">
+            <div class="hero-chip hero-chip-income">
+              <span>Income</span>
+              <b id="total-income" class="tabular">₹0</b>
+            </div>
+            <div class="hero-chip hero-chip-expense">
+              <span>Expense</span>
+              <b id="total-expense" class="tabular">₹0</b>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-chart-col">
+          <div class="hero-chart-header">
+            <h2 class="hero-chart-title">Day-by-day expense trend</h2>
+            <span id="line-filter-pill" class="hero-filter-tag" hidden>Filtered</span>
+          </div>
+
+          <div class="hero-chart-box">
+            <canvas id="daily-line-chart" aria-label="Day-by-day expense trend line chart"></canvas>
+            <div id="line-empty" class="hero-chart-empty" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+              </svg>
+              <span id="line-empty-text">No data yet</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         SECTION 2: TODAY'S EXPENSE + CATEGORY PIE CHART ROW
+         ===================================================================== -->
+    <section class="middle-row" aria-label="Today's spending and category breakdown">
+      <article class="card today-card">
+        <span class="muted-label">Today's Expense</span>
+        <p id="today-expense" class="today-value tabular">₹0</p>
+        <p id="today-count" class="today-sub tabular">No entries today</p>
+      </article>
+
+      <article class="card pie-card">
+        <div class="card-header">
+          <h2 class="card-title">Expenses by category</h2>
+          <span id="pie-filter-pill" class="filter-pill" hidden>Filtered</span>
+        </div>
+
+        <div id="pie-content" class="pie-layout">
+          <div class="pie-canvas-wrap">
+            <canvas id="category-pie-chart" aria-label="Category-wise expense breakdown pie chart"></canvas>
+          </div>
+          <div id="pie-legend" class="pie-legend"></div>
+        </div>
+
+        <div id="pie-empty" class="chart-empty" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
+            <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
+          </svg>
+          <span id="pie-empty-text">No data yet</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 3: TRANSACTION FORM + FILTERABLE TRANSACTION LIST
+         ===================================================================== -->
+    <main class="bottom-row">
+      <!-- Add / Edit Transaction Card -->
+      <section class="card form-card" aria-labelledby="form-heading">
+        <div class="card-header">
+          <h2 id="form-heading" class="card-title">Add transaction</h2>
+        </div>
+
+        <div id="edit-banner" class="edit-banner" hidden>
+          <span>Editing existing entry</span>
+          <button type="button" id="cancel-edit-top" class="link-btn">Cancel</button>
+        </div>
+
+        <form id="transaction-form" class="tx-form" novalidate>
+          <!-- Transaction Type -->
+          <div class="form-field">
+            <span class="field-label">Type</span>
+            <div class="type-toggle" role="radiogroup" aria-label="Transaction type">
+              <div class="type-option">
+                <input type="radio" name="txType" id="type-expense" value="expense" checked />
+                <label for="type-expense">Expense</label>
+              </div>
+              <div class="type-option">
+                <input type="radio" name="txType" id="type-income" value="income" />
+                <label for="type-income">Income</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Amount -->
+          <div class="form-field">
+            <label for="tx-amount" class="field-label">Amount (₹)</label>
+            <div class="amount-wrapper">
+              <span class="currency-prefix" aria-hidden="true">₹</span>
+              <input
+                type="number"
+                id="tx-amount"
+                class="input-control amount-input tabular"
+                placeholder="0.00"
+                step="0.01"
+                min="0.01"
+                inputmode="decimal"
+                required
+              />
+            </div>
+          </div>
+
+          <!-- Category + Inline Custom Category Creator -->
+          <div class="form-field">
+            <div class="field-label-row">
+              <label for="tx-category" class="field-label">Category</label>
+              <button type="button" id="toggle-custom-cat" class="link-btn">
+                + Add custom category
+              </button>
+            </div>
+            <select id="tx-category" class="select-control" required></select>
+
+            <div id="custom-cat-box" class="custom-cat-box" hidden>
+              <label for="custom-cat-input" class="field-label">
+                New <span id="custom-cat-type-label">Expense</span> category
+              </label>
+              <div class="custom-cat-row">
+                <input
+                  type="text"
+                  id="custom-cat-input"
+                  class="input-control"
+                  placeholder="e.g. Snacks or Freelance"
+                  maxlength="40"
+                />
+                <button type="button" id="save-custom-cat" class="btn btn-sm">Save</button>
+                <button type="button" id="cancel-custom-cat" class="btn btn-sm">Cancel</button>
+              </div>
+              <p id="custom-cat-feedback" class="form-feedback" hidden></p>
+            </div>
+          </div>
+
+          <!-- Date -->
+          <div class="form-field">
+            <label for="tx-date" class="field-label">
+              Date (today by default, change to backdate)
+            </label>
+            <input type="date" id="tx-date" class="input-control tabular" required />
+          </div>
+
+          <!-- Note -->
+          <div class="form-field">
+            <label for="tx-note" class="field-label">Note (optional)</label>
+            <input
+              type="text"
+              id="tx-note"
+              class="input-control"
+              placeholder="e.g. Lunch at college canteen"
+              maxlength="120"
+            />
+          </div>
+
+          <!-- Inline Validation Message -->
+          <p id="form-error" class="form-feedback feedback-error" role="alert" hidden></p>
+
+          <!-- Submit & Cancel Edit Buttons -->
+          <div class="form-actions">
+            <button type="submit" id="submit-btn" class="btn btn-primary">
+              Add transaction
+            </button>
+            <button type="button" id="cancel-edit-btn" class="btn" hidden>
+              Cancel
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Filters & Transaction List Card -->
+      <section class="card list-card" aria-labelledby="list-heading">
+        <div class="card-header">
+          <h2 id="list-heading" class="card-title">Transactions</h2>
+          <span id="tx-count-badge" class="muted-label tabular">0 entries</span>
+        </div>
+
+        <!-- Filters Bar (Updates both List and both Charts) -->
+        <div class="filters-row" aria-label="Filter transactions">
+          <div class="form-field">
+            <label for="filter-month" class="field-label">Month</label>
+            <select id="filter-month" class="select-control">
+              <option value="">All months</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="filter-category" class="field-label">Category</label>
+            <select id="filter-category" class="select-control">
+              <option value="">All categories</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="filter-from" class="field-label">From</label>
+            <input type="date" id="filter-from" class="input-control tabular" />
+          </div>
+
+          <div class="form-field">
+            <label for="filter-to" class="field-label">To</label>
+            <input type="date" id="filter-to" class="input-control tabular" />
+          </div>
+
+          <div class="filter-clear-wrap">
+            <button type="button" id="clear-filters-btn" class="btn">
+              Clear filters
+            </button>
+          </div>
+        </div>
+
+        <p id="filter-status" class="filter-status" aria-live="polite"></p>
+
+        <ul id="transaction-list" class="tx-list"></ul>
+
+        <div id="list-empty" class="list-empty" hidden>
+          <p id="list-empty-title">No transactions yet</p>
+          <p id="list-empty-subtitle">Add your first income or expense using the form.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- DELETE CONFIRMATION DIALOG -->
+  <dialog id="delete-dialog" class="confirm-dialog" aria-labelledby="delete-dialog-title">
+    <h3 id="delete-dialog-title" class="dialog-title">Delete transaction?</h3>
+    <p id="delete-dialog-text" class="dialog-text">
+      Are you sure you want to remove this entry? This cannot be undone.
+    </p>
+    <div class="dialog-actions">
+      <button type="button" id="confirm-delete-cancel" class="btn">Cancel</button>
+      <button type="button" id="confirm-delete-yes" class="btn btn-danger">Delete</button>
+    </div>
+  </dialog>
+
+  <!-- Application scripts (plain ordered scripts so file:// and static hosting both work) -->
+  <script src="./js/state.js"></script>
+  <script src="./js/logic.js"></script>
+  <script src="./js/charts.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

@@ -3,6 +3,8 @@
 A clean, framework-free daily income and expense tracker formatted in Indian Rupees (`₹`) with interactive Chart.js analytics and instant browser persistence.
 Built purely with static HTML, CSS, and vanilla JavaScript—just open `index.html` or serve it anywhere with zero build step.
 
+https://github.com/user-attachments/assets/5bcd67c1-388d-435d-8b8d-4a684b0da000
+
 ## Folder Structure
 
 ```text
